@@ -1,0 +1,345 @@
+[
+    {
+        "id": "404a170c8afad447",
+        "type": "tab",
+        "label": "Modul 7 - Rule Engine",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "484535b76ed44134",
+        "type": "tab",
+        "label": "Modul 7 - Histeresis",
+        "disabled": true,
+        "info": "Latihan 3 Histeresis (aktifkan jika ingin uji khusus histeresis)",
+        "env": []
+    },
+    {
+        "id": "mod8_tab_1",
+        "type": "tab",
+        "label": "Modul 8 - InfluxDB v2",
+        "disabled": false,
+        "info": "Pipeline MQTT ke InfluxDB v2 (my-bucket & telemetri-industri)",
+        "env": []
+    },
+    {
+        "id": "29ecdd78f3e108d1",
+        "type": "mqtt-broker",
+        "name": "Mosquitto Local",
+        "broker": "mqtt",
+        "port": 1883,
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": 4,
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true
+    },
+    {
+        "id": "influxdb_srv_mybucket",
+        "type": "influxdb",
+        "name": "InfluxDB v2 (my-bucket)",
+        "hostname": "127.0.0.1",
+        "port": "8086",
+        "protocol": "http",
+        "database": "database",
+        "usetls": false,
+        "influxdbVersion": "2.0",
+        "url": "http://influxdb:8086",
+        "timeout": "10",
+        "rejectUnauthorized": false
+    },
+    {
+        "id": "influxdb_srv_industri",
+        "type": "influxdb",
+        "name": "InfluxDB v2 (telemetri-industri)",
+        "hostname": "127.0.0.1",
+        "port": "8086",
+        "protocol": "http",
+        "database": "database",
+        "usetls": false,
+        "influxdbVersion": "2.0",
+        "url": "http://influxdb:8086",
+        "timeout": "10",
+        "rejectUnauthorized": false
+    },
+    {
+        "id": "9b11fc6299e06447",
+        "type": "mqtt in",
+        "z": "404a170c8afad447",
+        "name": "Telemetri DHT",
+        "topic": "kampus/labiot/telemetri",
+        "qos": "0",
+        "datatype": "json",
+        "broker": "29ecdd78f3e108d1",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 150,
+        "y": 120,
+        "wires": [
+            [
+                "ca5ab69b3924ad3e",
+                "9247cbe14db90141"
+            ]
+        ]
+    },
+    {
+        "id": "ca5ab69b3924ad3e",
+        "type": "debug",
+        "z": "404a170c8afad447",
+        "name": "Debug Telemetri",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 390,
+        "y": 240,
+        "wires": []
+    },
+    {
+        "id": "9247cbe14db90141",
+        "type": "switch",
+        "z": "404a170c8afad447",
+        "name": "Cek Suhu > 31",
+        "property": "payload.suhu",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "gt",
+                "v": "31",
+                "vt": "num"
+            },
+            {
+                "t": "lte",
+                "v": "31",
+                "vt": "num"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 2,
+        "x": 380,
+        "y": 120,
+        "wires": [
+            [
+                "cd6cb7819701e0c4"
+            ],
+            [
+                "3697062890a19954"
+            ]
+        ]
+    },
+    {
+        "id": "cd6cb7819701e0c4",
+        "type": "change",
+        "z": "404a170c8afad447",
+        "name": "Nyalakan LED Indikator",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "{\"led\": 1}",
+                "tot": "json"
+            }
+        ],
+        "x": 630,
+        "y": 90,
+        "wires": [
+            [
+                "c71a4435f27dba70"
+            ]
+        ]
+    },
+    {
+        "id": "3697062890a19954",
+        "type": "change",
+        "z": "404a170c8afad447",
+        "name": "Matikan LED Indikator",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "{\"led\": 0}",
+                "tot": "json"
+            }
+        ],
+        "x": 620,
+        "y": 160,
+        "wires": [
+            [
+                "c71a4435f27dba70"
+            ]
+        ]
+    },
+    {
+        "id": "c71a4435f27dba70",
+        "type": "mqtt out",
+        "z": "404a170c8afad447",
+        "name": "Kendali LED",
+        "topic": "kampus/labiot/kendali",
+        "qos": "0",
+        "retain": "false",
+        "broker": "29ecdd78f3e108d1",
+        "x": 890,
+        "y": 120,
+        "wires": []
+    },
+    {
+        "id": "b75ff67b65e70880",
+        "type": "mqtt in",
+        "z": "484535b76ed44134",
+        "name": "Telemetri DHT",
+        "topic": "kampus/labiot/telemetri",
+        "qos": "0",
+        "datatype": "json",
+        "broker": "29ecdd78f3e108d1",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 140,
+        "y": 120,
+        "wires": [
+            [
+                "2b35622df7b6728b"
+            ]
+        ]
+    },
+    {
+        "id": "2b35622df7b6728b",
+        "type": "function",
+        "z": "484535b76ed44134",
+        "name": "Histeresis",
+        "func": "// Histeresis: ON jika > 31.5, OFF jika < 30.0, di antaranya pertahankan status\nlet suhu = parseFloat(msg.payload.suhu);\nif (isNaN(suhu)) return null;\n\nlet led = context.get('led') || 0;\n\nif (suhu > 31.5) {\n    led = 1;\n} else if (suhu < 30.0) {\n    led = 0;\n}\n\ncontext.set('led', led);\nmsg.payload = { led: led };\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "x": 350,
+        "y": 120,
+        "wires": [
+            [
+                "ce8086375a785bf9",
+                "3a9436efa48d9d51"
+            ]
+        ]
+    },
+    {
+        "id": "3a9436efa48d9d51",
+        "type": "mqtt out",
+        "z": "484535b76ed44134",
+        "name": "Kendali LED",
+        "topic": "kampus/labiot/kendali",
+        "qos": "0",
+        "retain": "false",
+        "broker": "29ecdd78f3e108d1",
+        "x": 580,
+        "y": 100,
+        "wires": []
+    },
+    {
+        "id": "ce8086375a785bf9",
+        "type": "debug",
+        "z": "484535b76ed44134",
+        "name": "Debug Histeresis",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 590,
+        "y": 180,
+        "wires": []
+    },
+    {
+        "id": "mqtt_in_mod8",
+        "type": "mqtt in",
+        "z": "mod8_tab_1",
+        "name": "Telemetri MQTT",
+        "topic": "kampus/labiot/telemetri",
+        "qos": "0",
+        "datatype": "json",
+        "broker": "29ecdd78f3e108d1",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 140,
+        "y": 160,
+        "wires": [
+            [
+                "fn_format_influxdb"
+            ]
+        ]
+    },
+    {
+        "id": "fn_format_influxdb",
+        "type": "function",
+        "z": "mod8_tab_1",
+        "name": "Format Data InfluxDB (Multi-Zona)",
+        "func": "let data = msg.payload;\nlet suhu = parseFloat(data.suhu);\nlet kelembapan = parseFloat(data.kelembapan);\nlet status_led = parseInt(data.status_led);\nif (isNaN(suhu)) suhu = 0.0;\nif (isNaN(kelembapan)) kelembapan = 0.0;\nif (isNaN(status_led)) status_led = 0;\n\nmsg.payload = [\n    {\n        suhu: suhu,\n        kelembapan: kelembapan,\n        status_led: status_led\n    },\n    {\n        node_id: data.node_id || \"ESP8266_Local_Node01\",\n        lokasi: data.lokasi || \"Gedung Industri A\",\n        zona: data.zona || \"Zona-A\",\n        tipe_sensor: data.tipe_sensor || \"DHT22\"\n    }\n];\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "x": 410,
+        "y": 160,
+        "wires": [
+            [
+                "influxdb_out_mybucket",
+                "influxdb_out_industri",
+                "debug_influx_payload"
+            ]
+        ]
+    },
+    {
+        "id": "influxdb_out_mybucket",
+        "type": "influxdb out",
+        "z": "mod8_tab_1",
+        "influxdb": "influxdb_srv_mybucket",
+        "name": "Simpan ke InfluxDB (my-bucket)",
+        "measurement": "sensor_lingkungan",
+        "precisionV18FluxV20": "ns",
+        "org": "my-org",
+        "bucket": "my-bucket",
+        "x": 750,
+        "y": 100,
+        "wires": []
+    },
+    {
+        "id": "influxdb_out_industri",
+        "type": "influxdb out",
+        "z": "mod8_tab_1",
+        "influxdb": "influxdb_srv_industri",
+        "name": "Simpan ke InfluxDB (telemetri-industri)",
+        "measurement": "monitoring_lingkungan",
+        "precisionV18FluxV20": "ns",
+        "org": "my-org",
+        "bucket": "telemetri-industri",
+        "x": 770,
+        "y": 160,
+        "wires": []
+    },
+    {
+        "id": "debug_influx_payload",
+        "type": "debug",
+        "z": "mod8_tab_1",
+        "name": "Debug Payload InfluxDB",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 730,
+        "y": 230,
+        "wires": []
+    }
+]
